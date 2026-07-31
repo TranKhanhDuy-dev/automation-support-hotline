@@ -1,0 +1,296 @@
+*{
+    box-sizing:border-box;
+}
+
+.ticket-page{
+    display:flex;
+    gap:24px;
+    padding:24px;
+    background:#f5f7fb;
+    align-items:flex-start;
+}
+
+.ticket-list{
+    flex:1.4;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+    padding:20px;
+    overflow:auto;
+    align-self:flex-start;
+}
+
+.ticket-detail{
+    flex:1;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+    padding:24px;
+    align-self:flex-start;
+}
+
+.ticket-list h2,
+.ticket-detail h2{
+    text-align:center;
+    color:#2563eb;
+    margin-bottom:20px;
+}
+
+.ticket-list table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.ticket-list thead{
+    background:#2563eb;
+    color:#fff;
+}
+
+.ticket-list th{
+    padding:14px;
+    text-align:left;
+    font-size:15px;
+}
+
+.ticket-list td{
+    padding:14px;
+    border-bottom:1px solid #ececec;
+    font-size:14px;
+    vertical-align:middle;
+}
+
+.ticket-list tbody tr{
+    cursor:pointer;
+    transition:.2s;
+}
+
+.ticket-list tbody tr:hover{
+    background:#edf4ff;
+}
+
+.active-row{
+    background:#dbeafe!important;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#999;
+}
+
+.status,
+.priority{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.status.ai_processing{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.status.resolved{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.status.escalated{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.priority.low{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.priority.medium{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.priority.high{
+    background:#fde68a;
+    color:#b45309;
+}
+
+.priority.critical{
+    background:#fecaca;
+    color:#991b1b;
+}
+
+.ticket-detail p{
+    margin-bottom:12px;
+    line-height:1.6;
+}
+
+.ticket-detail strong{
+    color:#1f2937;
+}
+
+.detail-box{
+    margin:18px 0;
+    background:#f8fafc;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    padding:16px;
+}
+
+.detail-box h4{
+    color:#2563eb;
+    margin-bottom:10px;
+}
+
+.detail-box p{
+    white-space:pre-wrap;
+    color:#374151;
+}
+
+.ticket-detail textarea{
+    width:100%;
+    min-height:160px;
+    resize:vertical;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    padding:14px;
+    margin-top:15px;
+    font-size:15px;
+    outline:none;
+    transition:.2s;
+}
+
+.ticket-detail textarea:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+
+.resolve-btn{
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#16a34a;
+    color:#fff;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.resolve-btn:hover{
+    background:#15803d;
+}
+
+.no-ticket{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:300px;
+    color:#9ca3af;
+    text-align:center;
+}
+
+.no-ticket h3{
+    font-weight:400;
+}
+
+.ticket-list::-webkit-scrollbar,
+.ticket-detail::-webkit-scrollbar{
+    width:8px;
+}
+
+.ticket-list::-webkit-scrollbar-thumb,
+.ticket-detail::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:10px;
+}
+
+@media(max-width:1100px){
+
+    .ticket-page{
+        flex-direction:column;
+    }
+
+    .ticket-list,
+    .ticket-detail{
+        width:100%;
+    }
+
+}
+
+@media(max-width:768px){
+
+    .ticket-page{
+        padding:15px;
+        gap:16px;
+    }
+
+    .ticket-list{
+        overflow-x:auto;
+    }
+
+    .ticket-list table{
+        min-width:850px;
+    }
+
+    .ticket-detail{
+        padding:18px;
+    }
+
+    .ticket-detail textarea{
+        min-height:120px;
+    }
+
+}
+.status,
+.priority{
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+/* ===== Trạng thái ===== */
+
+.status.ai-đang-xử-lý{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.status.đã-xử-lý{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.status.chuyển-nhân-viên{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+/* ===== Mức ưu tiên ===== */
+
+.priority.thấp{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.priority.trung-bình{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.priority.cao{
+    background:#fed7aa;
+    color:#c2410c;
+}
+
+.priority.khẩn-cấp{
+    background:#fecaca;
+    color:#991b1b;
+}
