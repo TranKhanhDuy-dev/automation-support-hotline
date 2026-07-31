@@ -7,18 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 
-from services.limit_service import check_daily_limit
-from services.rule_service import validate_request
-from services.classify_service import classify
-from services.ai_process_service import ai_process
 from services.email_service import start_email_worker
+print("Step 1")
 from services.ticket_service import process_ticket
+print("Step 2")
 from api.tickets import router as ticket_router
-
-from database import ticket_collection
+print("Step 3")
 
 # Đọc file .env
 load_dotenv()
@@ -29,6 +25,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+print("Step 4")
 app.mount(
     "/docs",
     StaticFiles(directory="documents"),
