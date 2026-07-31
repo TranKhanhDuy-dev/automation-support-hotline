@@ -7,9 +7,18 @@ from services.prompt_service import load_prompt
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-embedding_model = SentenceTransformer(
-    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-)
+embedding_model = None
+
+
+def get_embedding_model():
+    global embedding_model
+
+    if embedding_model is None:
+        embedding_model = SentenceTransformer(
+            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+        )
+
+    return embedding_model
 
 chroma = chromadb.PersistentClient(path="chroma_db")
 collection = chroma.get_collection("support_docs")
@@ -100,7 +109,8 @@ def route_ticket(ticket, reason, answer=None):
 
 def search_knowledge(question):
 
-    query_embedding = embedding_model.encode(question).tolist()
+    model = get_embedding_model()
+    query_embedding = model.encode(question).tolist()
 
     results = collection.query(
         query_embeddings=[query_embedding],
