@@ -1,5 +1,6 @@
 import os
 import uuid
+import re
 
 import chromadb
 from pypdf import PdfReader
@@ -30,28 +31,47 @@ collection = client.create_collection(
     name="support_docs"
 )
 
-# ---------- CHUNK ----------
-
 CHUNK_SIZE = 500
 OVERLAP = 50
 
 
-def split_text(text):
+def split_text(text: str):
+    text = text.replace("\r", "")
+
+    # Chuẩn hóa xuống dòng
+    text = re.sub(r"\n+", "\n", text)
+
+    # Tách theo các heading phổ biến
+    sections = re.split(
+        r'(?=(?:\d+\.\s|Bước\s+\d+|Trường hợp\s+\d+|Lỗi\s+".*?"|Quy trình|Thời gian|Điều kiện))',
+        text,
+        flags=re.IGNORECASE,
+    )
 
     chunks = []
 
-    start = 0
+    for section in sections:
 
-    while start < len(text):
+        section = section.strip()
 
-        end = start + CHUNK_SIZE
+        if not section:
+            continue
 
-        chunks.append(text[start:end])
+        if len(section) <= CHUNK_SIZE:
+            chunks.append(section)
+            continue
 
-        start += CHUNK_SIZE - OVERLAP
+        start = 0
+
+        while start < len(section):
+
+            end = start + CHUNK_SIZE
+
+            chunks.append(section[start:end])
+
+            start += CHUNK_SIZE - OVERLAP
 
     return chunks
-
 
 # ---------- INGEST ----------
 
@@ -78,26 +98,38 @@ for file_name in os.listdir(DOCUMENT_FOLDER):
 
         chunks = split_text(text)
 
+        document_title = (
+            os.path.splitext(file_name)[0]
+            .replace("_", " ")
+            .replace("-", " ")
+        )
+
         for chunk_index, chunk in enumerate(chunks):
+
+            chunk_text = f"""
+                Document: {document_title}
+
+                Source File: {file_name}
+
+                Content:
+                {chunk}
+            """
 
             embedding = openai_client.embeddings.create(
                 model="text-embedding-3-small",
-                input=chunk
+                input=chunk_text
             ).data[0].embedding
 
             collection.add(
-
                 ids=[str(uuid.uuid4())],
-
                 embeddings=[embedding],
-
-                documents=[chunk],
-
+                documents=[chunk_text],
                 metadatas=[
                     {
                         "source": file_name,
                         "page": page_index + 1,
-                        "chunk": chunk_index
+                        "chunk": chunk_index,
+                        "document": document_title
                     }
                 ]
             )

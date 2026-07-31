@@ -93,6 +93,8 @@ def route_ticket(ticket, reason, answer=None):
 
     return ticket
 
+MAX_DISTANCE = 1.0
+
 def search_knowledge(question):
 
     query_embedding = client.embeddings.create(
@@ -102,7 +104,7 @@ def search_knowledge(question):
 
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=3
+        n_results=5
     )
 
     docs = []
@@ -112,6 +114,10 @@ def search_knowledge(question):
         results["metadatas"][0],
         results["distances"][0]
     ):
+
+        if distance > MAX_DISTANCE:
+            continue
+
         docs.append({
             "content": doc,
             "source": meta["source"],

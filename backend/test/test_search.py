@@ -1,48 +1,47 @@
 from pathlib import Path
+import os
+
 import chromadb
-from sentence_transformers import SentenceTransformer
+from dotenv import load_dotenv
+from openai import OpenAI
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / ".env")
+
+client = OpenAI()
+
 CHROMA_PATH = BASE_DIR / "chroma_db"
 
-client = chromadb.PersistentClient(
+collection = chromadb.PersistentClient(
     path=str(CHROMA_PATH)
-)
+).get_collection("support_docs")
 
-collection = client.get_collection("support_docs")
-
-model = SentenceTransformer(
-    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-)
 questions = [
-    # Mật khẩu
     "Tôi quên mật khẩu",
-    "Làm thế nào để đặt lại mật khẩu?",
-    "Tôi không thể đăng nhập vì quên mật khẩu",
+    "Làm sao lấy lại mật khẩu?",
+    "Không nhận được OTP",
 
-    # Đăng nhập
-    "Tôi không thể đăng nhập",
-    "Đăng nhập thất bại",
-    "Tài khoản của tôi bị khóa",
+    "Tôi không đăng nhập được",
+    "Tài khoản bị khóa",
+    "Website báo lỗi mạng",
 
-    # Hoàn tiền
-    "Tôi muốn được hoàn tiền",
-    "Quá trình hoàn tiền mất bao lâu?",
-    "Hoàn tiền cho đơn hàng của tôi",
+    "Tôi muốn hoàn tiền",
+    "Bao lâu nhận được tiền hoàn?",
+    "Hoàn tiền cho đơn hàng",
 
-    # Ngoài phạm vi hỗ trợ
-    "Cách cài đặt Windows?",
-    "Đặt vé máy bay",
-    "Thời tiết hôm nay thế nào?"
+    "Cách cài Windows"
 ]
 
 for question in questions:
 
     print("=" * 100)
-    print("Question:", question)
+    print("QUESTION:", question)
 
-    embedding = model.encode(question).tolist()
+    embedding = client.embeddings.create(
+        model="text-embedding-3-small",
+        input=question
+    ).data[0].embedding
 
     result = collection.query(
         query_embeddings=[embedding],
@@ -60,3 +59,5 @@ for question in questions:
         print(f"Source   : {meta['source']}")
         print(f"Page     : {meta['page']}")
         print(f"Chunk    : {meta['chunk']}")
+        print("-" * 50)
+        print(doc[:400])

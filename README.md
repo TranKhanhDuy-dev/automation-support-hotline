@@ -54,7 +54,7 @@ Các chức năng:
 - FastAPI
 - Uvicorn
 - OpenAI Responses API
-- Sentence Transformers
+- OpenAI Embeddings (text-embedding-3-small)
 - ChromaDB
 - MongoDB Atlas
 

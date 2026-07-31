@@ -45,7 +45,7 @@ def get_unread_emails():
 
     mail.login(EMAIL, PASSWORD)
 
-    mail.select("inbox")
+    mail.select('"Support AI"')
 
     _, messages = mail.search(None, "UNSEEN")
 

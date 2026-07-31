@@ -1,5 +1,5 @@
 import os
-import uuid
+from fastapi import Response
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -9,11 +9,8 @@ from pydantic import BaseModel
 from contextlib import asynccontextmanager
 
 from services.email_service import start_email_worker
-print("Step 1")
 from services.ticket_service import process_ticket
-print("Step 2")
 from api.tickets import router as ticket_router
-print("Step 3")
 
 # Đọc file .env
 load_dotenv()
@@ -70,3 +67,6 @@ async def support(data: SupportRequest):
         "success": True,
         "ticket": ticket
     }
+@app.head("/")
+def head():
+    return Response(status_code=200)
