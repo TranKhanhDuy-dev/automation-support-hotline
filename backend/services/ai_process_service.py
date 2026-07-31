@@ -5,20 +5,6 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from services.prompt_service import load_prompt
 import chromadb
-from sentence_transformers import SentenceTransformer
-
-embedding_model = None
-
-
-def get_embedding_model():
-    global embedding_model
-
-    if embedding_model is None:
-        embedding_model = SentenceTransformer(
-            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-        )
-
-    return embedding_model
 
 chroma = chromadb.PersistentClient(path="chroma_db")
 collection = chroma.get_collection("support_docs")
@@ -109,8 +95,10 @@ def route_ticket(ticket, reason, answer=None):
 
 def search_knowledge(question):
 
-    model = get_embedding_model()
-    query_embedding = model.encode(question).tolist()
+    query_embedding = client.embeddings.create(
+        model="text-embedding-3-small",
+        input=question
+    ).data[0].embedding
 
     results = collection.query(
         query_embeddings=[query_embedding],
@@ -124,7 +112,6 @@ def search_knowledge(question):
         results["metadatas"][0],
         results["distances"][0]
     ):
-
         docs.append({
             "content": doc,
             "source": meta["source"],

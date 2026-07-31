@@ -3,7 +3,12 @@ import uuid
 
 import chromadb
 from pypdf import PdfReader
-from sentence_transformers import SentenceTransformer
+from openai import OpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+
+openai_client = OpenAI()
 
 # ---------- CONFIG ----------
 
@@ -23,12 +28,6 @@ except:
 
 collection = client.create_collection(
     name="support_docs"
-)
-
-# ---------- EMBEDDING MODEL ----------
-
-embedding_model = SentenceTransformer(
-    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
 
 # ---------- CHUNK ----------
@@ -81,7 +80,10 @@ for file_name in os.listdir(DOCUMENT_FOLDER):
 
         for chunk_index, chunk in enumerate(chunks):
 
-            embedding = embedding_model.encode(chunk).tolist()
+            embedding = openai_client.embeddings.create(
+                model="text-embedding-3-small",
+                input=chunk
+            ).data[0].embedding
 
             collection.add(
 
